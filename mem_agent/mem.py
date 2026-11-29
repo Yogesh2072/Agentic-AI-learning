@@ -5,7 +5,7 @@ import json
 
 from openai import OpenAI
 
-load_dotenv()
+load_dotenv(override=True)  # .env wins over stale values already exported in the shell
 
 client = OpenAI()
 # here we are fetching the OpenAI API key from the environment variables.
@@ -31,9 +31,11 @@ config = {
     "graph_store":{
         "provider": "neo4j",
         "config": { 
-            "url": "neo4j+s://fd10af2d.databases.neo4j.io",
-            "username": "neo4j",
-            "password": "Ri_hsFutNnQr0YyGeRzHroB_GlvYE-ATBVgMbu9Ohco"
+            "url": os.getenv("NEO_CONNECTION_URI"),
+            "username": os.getenv("NEO_USERNAME"),
+            "password": os.getenv("NEO_PASSWORD"),
+            # Aura instances name their database after the instance ID, not "neo4j"
+            "database": os.getenv("NEO_DATABASE")
         }
     },
     "vector_store": {
@@ -49,60 +51,64 @@ config = {
 # allowing for operations such as searching for relevant memories based on user queries and adding new memories to the system.
 mem_client = Memory.from_config(config)
 
+print(f"Connection URI: {os.getenv('NEO_CONNECTION_URI')}")
+print(f"username: {os.getenv('NEO_USERNAME')}")
+print(f"password: {os.getenv('NEO_PASSWORD')}")
 
-while True:
-
-
-    user_query = input("> ")
-
-#
-    search_memory = mem_client.search(query=user_query, filters={"user_id": "piyushgarg"})
+if __name__ == "__main__":
+    while True:
 
 
-    """
-    memories = []
+        user_query = input("> ")
 
-    for mem in search_memory.get("results", []):
+    #
+        search_memory = mem_client.search(query=user_query, user_id="piyushgarg")
 
-        formatted_memory = (
-            f"ID: {mem.get('id')}\n"
-            f"Memory: {mem.get('memory')}"
+
+        """
+        memories = []
+
+        for mem in search_memory.get("results", []):
+
+            formatted_memory = (
+                f"ID: {mem.get('id')}\n"
+                f"Memory: {mem.get('memory')}"
+            )
+
+            memories.append(formatted_memory) 
+        """
+        memories = [
+            #
+            f"ID: {mem.get('id')}\nMemory: {mem.get('memory')}" 
+            for mem in search_memory.get("results")
+        ]
+
+        print("Found Memories", memories)
+
+        SYSTEM_PROMPT = f"""
+            Here is the context about the user:
+            {json.dumps(memories)}
+        """
+        print("json.dumps(memories)", json.dumps(memories))
+
+        response = client.chat.completions.create(
+            model="gpt-4.1-mini",
+            messages=[
+                { "role": "system", "content": SYSTEM_PROMPT },
+                { "role": "user", "content": user_query }
+            ]
         )
 
-        memories.append(formatted_memory) 
-    """
-    memories = [
-        #
-        f"ID: {mem.get('id')}\nMemory: {mem.get('memory')}" 
-        for mem in search_memory.get("results")
-    ]
+        ai_response = response.choices[0].message.content
 
-    print("Found Memories", memories)
+        print("AI:", ai_response)
 
-    SYSTEM_PROMPT = f"""
-        Here is the context about the user:
-        {json.dumps(memories)}
-    """
-    print("json.dumps(memories)", json.dumps(memories))
+        mem_client.add(
+            user_id="piyushgarg",
+            messages=[
+                { "role": "user", "content": user_query },
+                { "role": "assistant", "content": ai_response }
+            ]
+        )
 
-    response = client.chat.completions.create(
-        model="gpt-4.1-mini",
-        messages=[
-            { "role": "system", "content": SYSTEM_PROMPT },
-            { "role": "user", "content": user_query }
-        ]
-    )
-
-    ai_response = response.choices[0].message.content
-
-    print("AI:", ai_response)
-
-    mem_client.add(
-        user_id="piyushgarg",
-        messages=[
-            { "role": "user", "content": user_query },
-            { "role": "assistant", "content": ai_response }
-        ]
-    )
-
-    print("Memory has been saved...")
+        print("Memory has been saved...")
