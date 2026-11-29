@@ -10,10 +10,7 @@ import os
 
 load_dotenv()
 
-# client = OpenAI(
-#     api_key="AIzaSyBe957AmpWDzXIx7X1mhBmrFl3dp3bop1w",
-#     base_url="https://generativelanguage.googleapis.com/v1beta/"
-# )
+
 # I have replaced the above code with the below code to use local LLM model instead of Google Gemini API.
 # I need to start docker container for ollama before running this code. The command is: docker run --rm -it -p 11434:11434 ollama/ollama:latest
 # model used in this code is qwen2.5:7b which is a local LLM model. You can also use other models like gemini-3.7-flash, gemini-3.8-flash, etc.
