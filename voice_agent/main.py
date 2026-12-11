@@ -24,6 +24,8 @@ async def tts(speech: str):
             input=speech,
             response_format="pcm",
         ) as response:
+            #Even though your code used with_streaming_response, the player stored every byte
+            # and started the speaker only once the download had finished. The network streamed, but playback didn't.
             await LocalAudioPlayer().play(response)
         
 
@@ -78,6 +80,7 @@ def main():
             messages.append({ "role": "assistant", "content": ai_reply })
 
             print("AI Response", ai_reply)
+            # So asyncio.run(tts(...)) means "run this async function from normal code and wait until it's done.
             asyncio.run(tts(speech=ai_reply))
 
 # Only start the mic loop when this file is run directly (python -m voice_agent.main),

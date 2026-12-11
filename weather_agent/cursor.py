@@ -49,7 +49,7 @@ available_tools = {
 
 SYSTEM_PROMPT = """
     You're an expert AI Assistant in resolving user queries using chain of thought.
-    You work on START, PLAN and OUPUT steps.
+    You work on START, PLAN and OUTPUT steps.
     You need to first PLAN what needs to be done. The PLAN can be multiple steps.
     Once you think enough PLAN has been done, finally you can give an OUTPUT.
     You can also call a tool if required from the list of available tools.

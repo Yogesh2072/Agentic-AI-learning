@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voice Agent</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <h1>Voice Agent</h1>
+        <div id="status" data-state="idle"><span class="dot"></span><span class="label">Not connected</span></div>
+      </header>
+
+      <section id="chat" aria-live="polite">
+        <p class="empty">Press <strong>Start conversation</strong>, allow the microphone, and just talk.<br />You can also type below.</p>
+      </section>
+
+      <section class="controls">
+        <button id="start" class="primary">Start conversation</button>
+        <button id="stopSpeaking" disabled>Stop speaking</button>
+        <label class="toggle" title="Keep the mic open while the agent talks so you can interrupt by speaking. Use headphones, or the agent may hear itself.">
+          <input type="checkbox" id="bargeIn" /> Interrupt by voice <small>(headphones)</small>
+        </label>
+      </section>
+
+      <form id="form">
+        <input id="input" type="text" placeholder="Type a message…" autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
